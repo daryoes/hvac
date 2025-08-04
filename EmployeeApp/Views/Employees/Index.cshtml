@@ -1,0 +1,164 @@
+@model IEnumerable<EmployeeApp.Models.Employee>
+
+@{
+    ViewData["Title"] = "Employees";
+}
+
+<h1>Employees</h1>
+
+<p>
+    <button type="button" class="btn btn-primary" id="addEmployeeBtn">
+        Add New Employee
+    </button>
+</p>
+
+<table id="employeeTable" class="table table-striped table-bordered" style="width:100%">
+    <thead>
+        <tr>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Address</th>
+            <th>Email</th>
+            <th>Phone Number</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr data-id="@item.Id">
+                <td>@Html.DisplayFor(modelItem => item.FirstName)</td>
+                <td>@Html.DisplayFor(modelItem => item.LastName)</td>
+                <td>@Html.DisplayFor(modelItem => item.Address)</td>
+                <td>@Html.DisplayFor(modelItem => item.Email)</td>
+                <td>@Html.DisplayFor(modelItem => item.PhoneNumber)</td>
+                <td>
+                    <button class="btn btn-sm btn-info edit-btn">Edit</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Employee Modal -->
+<div class="modal fade" id="employeeModal" tabindex="-1" role="dialog" aria-labelledby="employeeModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="employeeModalLabel">Add/Edit Employee</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="employeeForm">
+                    <input type="hidden" id="employeeId" />
+                    <div class="mb-3">
+                        <label for="firstName" class="form-label">First Name</label>
+                        <input type="text" class="form-control" id="firstName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="lastName" class="form-label">Last Name</label>
+                        <input type="text" class="form-control" id="lastName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address</label>
+                        <input type="text" class="form-control" id="address">
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email">
+                    </div>
+                    <div class="mb-3">
+                        <label for="phoneNumber" class="form-label">Phone Number</label>
+                        <input type="text" class="form-control" id="phoneNumber">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="resetBtn">Reset</button>
+                <button type="button" class="btn btn-primary" id="saveBtn">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var table = $('#employeeTable').DataTable();
+            var employeeModal = new bootstrap.Modal(document.getElementById('employeeModal'));
+
+            // Handle Add button click
+            $('#addEmployeeBtn').on('click', function () {
+                $('#employeeForm')[0].reset();
+                $('#employeeId').val('');
+                $('#employeeModalLabel').text('Add Employee');
+                employeeModal.show();
+            });
+
+            // Handle Edit button click
+            $('#employeeTable tbody').on('click', '.edit-btn', function () {
+                var row = $(this).closest('tr');
+                var data = table.row(row).data();
+
+                // Since we are not using server-side processing for datatables,
+                // we can get the data directly from the cells.
+                // In a real app with server-side processing, you'd fetch by ID.
+                $('#employeeId').val(row.data('id'));
+                $('#firstName').val(row.find('td:eq(0)').text());
+                $('#lastName').val(row.find('td:eq(1)').text());
+                $('#address').val(row.find('td:eq(2)').text());
+                $('#email').val(row.find('td:eq(3)').text());
+                $('#phoneNumber').val(row.find('td:eq(4)').text());
+
+                $('#employeeModalLabel').text('Edit Employee');
+                employeeModal.show();
+            });
+
+            // Handle Reset button click
+            $('#resetBtn').on('click', function () {
+                $('#employeeForm')[0].reset();
+            });
+
+            // Handle Save button click
+            $('#saveBtn').on('click', function () {
+                // In a real application, you would perform form validation here
+                // and then send the data to the server via an AJAX call.
+                var employeeData = {
+                    id: $('#employeeId').val(),
+                    firstName: $('#firstName').val(),
+                    lastName: $('#lastName').val(),
+                    address: $('#address').val(),
+                    email: $('#email').val(),
+                    phoneNumber: $('#phoneNumber').val()
+                };
+
+                // Example of what an AJAX call would look like:
+                /*
+                var url = employeeData.id ? '/api/employees/' + employeeData.id : '/api/employees';
+                var method = employeeData.id ? 'PUT' : 'POST';
+
+                $.ajax({
+                    url: url,
+                    method: method,
+                    contentType: 'application/json',
+                    data: JSON.stringify(employeeData),
+                    success: function(response) {
+                        // Refresh the table or update the row
+                        table.draw();
+                        employeeModal.hide();
+                    },
+                    error: function(err) {
+                        // Handle error
+                        alert('An error occurred while saving the employee.');
+                    }
+                });
+                */
+
+                alert('Save functionality would be handled here via AJAX.\\nData: ' + JSON.stringify(employeeData));
+                employeeModal.hide();
+            });
+        });
+    </script>
+}
